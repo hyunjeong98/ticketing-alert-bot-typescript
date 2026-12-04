@@ -2,8 +2,8 @@ import { ButtonHTMLAttributes } from 'react'
 
 const VARIANT_CLASSES = {
   primary: 'bg-blue-600 text-white disabled:opacity-60',
-  secondary: 'bg-gray-200 text-gray-900',
-  danger: 'bg-red-500 text-white',
+  secondary: 'bg-gray-200 text-gray-900 disabled:opacity-60',
+  danger: 'bg-red-500 text-white disabled:opacity-60',
 } as const
 
 type Variant = keyof typeof VARIANT_CLASSES

@@ -11,6 +11,7 @@ import Button from '../../../components/Button'
 import { ScheduleRow, useDeleteSchedule, useSchedule, useToggleActive, useUpdateSchedule } from '../../../lib/schedules'
 import { ScheduleAlertRow, useScheduleAlerts } from '../../../lib/scheduleAlerts'
 import MainTweetDialog from './MainTweetDialog'
+import { useToast } from '../../../components/Toast'
 
 function rowToFormValue(row: ScheduleRow): ScheduleFormValue {
   return {
@@ -30,6 +31,7 @@ function alertStatus(alert: ScheduleAlertRow): string {
 export default function ScheduleDetailPage() {
   const params = useParams<{ id: string }>()
   const router = useRouter()
+  const showToast = useToast()
   const { data: schedule, isLoading: isScheduleLoading } = useSchedule(params.id)
   const { data: alerts, isLoading: isAlertsLoading } = useScheduleAlerts(params.id)
   const updateSchedule = useUpdateSchedule(params.id)
@@ -39,13 +41,25 @@ export default function ScheduleDetailPage() {
   const [showMainTweet, setShowMainTweet] = useState(false)
 
   async function handleUpdate(value: ScheduleFormValue) {
-    await updateSchedule.mutateAsync(value)
+    try {
+      await updateSchedule.mutateAsync(value)
+    } catch {
+      showToast('수정에 실패했습니다. 다시 시도해주세요.', 'error')
+      return
+    }
     setEditing(false)
+    showToast('수정되었습니다. 알림 일정이 새로 계산되었습니다.')
   }
 
   async function handleDelete() {
     if (!confirm('이 스케줄을 삭제할까요?')) return
-    await deleteSchedule.mutateAsync(params.id)
+    try {
+      await deleteSchedule.mutateAsync(params.id)
+    } catch {
+      showToast('삭제에 실패했습니다. 다시 시도해주세요.', 'error')
+      return
+    }
+    showToast('스케줄이 삭제되었습니다.')
     router.push('/schedules')
   }
 
@@ -97,8 +111,8 @@ export default function ScheduleDetailPage() {
               <Button variant="secondary" onClick={handleToggleActive}>
                 {schedule.is_active ? '비활성화' : '활성화'}
               </Button>
-              <Button variant="danger" onClick={handleDelete}>
-                삭제
+              <Button variant="danger" onClick={handleDelete} disabled={deleteSchedule.isPending}>
+                {deleteSchedule.isPending ? '삭제 중...' : '삭제'}
               </Button>
             </div>
           </>

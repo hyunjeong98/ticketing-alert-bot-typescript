@@ -4,6 +4,8 @@ import { kstLocalToUtcDate } from '../../../lib/kst'
 import { generateScheduleAlerts } from '../../../lib/generateScheduleAlerts'
 import { TICKETING_SITE } from '../../../constants/ticketingSite'
 
+export const dynamic = 'force-dynamic'
+
 export async function GET() {
   const rows = await listSchedules()
   return NextResponse.json(rows)

@@ -4,6 +4,8 @@ import { kstLocalToUtcDate } from '../../../../lib/kst'
 import { generateScheduleAlerts } from '../../../../lib/generateScheduleAlerts'
 import { TICKETING_SITE } from '../../../../constants/ticketingSite'
 
+export const dynamic = 'force-dynamic'
+
 export async function GET(_request: NextRequest, { params }: { params: { id: string } }) {
   const schedule = await getSchedule(Number(params.id))
   if (!schedule) {
