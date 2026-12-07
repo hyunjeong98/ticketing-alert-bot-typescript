@@ -26,6 +26,10 @@ function getCancelTicketTime(orgTicketingTime: Date, ticketingStie: TICKETING_SI
       result.setDate(orgTicketingTime.getDate() + 2)
       result.setMinutes(10)
       return setKstHours(result, 2)
+    case TICKETING_SITE.SEJONG:
+      result.setDate(orgTicketingTime.getDate() + 2)
+      result.setMinutes(0)
+      return setKstHours(result, 10)
     case TICKETING_SITE.LOTTE:
     case TICKETING_SITE.TICKETLINK:
     case TICKETING_SITE.YES24:

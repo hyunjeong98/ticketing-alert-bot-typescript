@@ -17,4 +17,5 @@ export enum TICKETING_SITE {
   BUSAN_BANK = '부산은행',
   CLIP_SERVEICE = '클립서비스',
   LG_ART_CENTER = 'LG아트센터',
+  SEJONG = '세종문화회관',
 }
