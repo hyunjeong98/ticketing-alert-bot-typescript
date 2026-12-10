@@ -6,15 +6,17 @@ import { TICKETING_SITE } from '../../../../constants/ticketingSite'
 
 export const dynamic = 'force-dynamic'
 
-export async function GET(_request: NextRequest, { params }: { params: { id: string } }) {
-  const schedule = await getSchedule(Number(params.id))
+export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id: idParam } = await params
+  const schedule = await getSchedule(Number(idParam))
   if (!schedule) {
     return NextResponse.json({ message: 'not found' }, { status: 404 })
   }
   return NextResponse.json(schedule)
 }
 
-export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id: idParam } = await params
   const body = await request.json()
 
   if (!body.musicalName || !body.openTime || !Array.isArray(body.sites)) {
@@ -24,7 +26,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
   const openTimeUtc = kstLocalToUtcDate(body.openTime)
   const sites = body.sites as TICKETING_SITE[]
   const noWaitingService = (body.noWaitingService ?? []) as TICKETING_SITE[]
-  const id = Number(params.id)
+  const id = Number(idParam)
 
   // updateSchedule이 기존 schedule_alerts를 먼저 지워두므로, 새 시각 기준으로 다시 계산해서 채운다.
   const row = await updateSchedule(id, {
@@ -40,7 +42,8 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
   return NextResponse.json(row)
 }
 
-export async function DELETE(_request: NextRequest, { params }: { params: { id: string } }) {
-  await deleteSchedule(Number(params.id))
+export async function DELETE(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id: idParam } = await params
+  await deleteSchedule(Number(idParam))
   return NextResponse.json({ message: 'ok' })
 }
