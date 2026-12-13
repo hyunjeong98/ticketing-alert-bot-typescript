@@ -5,6 +5,7 @@ create table if not exists schedules (
   open_time             timestamptz not null,
   sites                 text[]      not null default '{}',
   no_waiting_service    text[]      not null default '{}',
+  ticketing_only_sites  text[]      not null default '{}', -- 카드결제 전용 등: 티켓팅 알림만 보내고 입금마감/취켓팅/예매대기는 제외할 사이트
   is_active             boolean     not null default true,
   alerts_generated      boolean     not null default false,
   created_at            timestamptz not null default now(),
@@ -25,3 +26,6 @@ create table if not exists schedule_alerts (
 
 create index if not exists schedule_alerts_schedule_id_idx on schedule_alerts (schedule_id);
 create index if not exists schedule_alerts_pending_idx on schedule_alerts (fire_at) where sent_at is null;
+
+-- 이미 만들어진 schedules 테이블용 (신규 환경은 위 create table에 포함되어 있음)
+alter table schedules add column if not exists ticketing_only_sites text[] not null default '{}';

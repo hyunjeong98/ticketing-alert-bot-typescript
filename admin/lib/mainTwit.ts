@@ -34,7 +34,7 @@ export default function mainTwit(musicalName: string, ticketingNum: string, sche
   const usedSites = new Set<TICKETING_SITE>()
   scheduleList.forEach(schedule => {
     schedule.sites.forEach(site => {
-      if (excludeSites.includes(site)) return
+      if (excludeSites.includes(site) || schedule.ticketingOnlySites?.includes(site)) return
       const cancelTime = getCancelTicketTime(schedule.time, site)
       if (cancelTime == null || usedSites.has(site)) return
       usedSites.add(site)
@@ -64,7 +64,7 @@ export default function mainTwit(musicalName: string, ticketingNum: string, sche
   const waitingList: Schedule[] = []
   scheduleList.forEach(schedule => {
     schedule.sites.forEach(site => {
-      if (excludeSites.includes(site)) return
+      if (excludeSites.includes(site) || schedule.ticketingOnlySites?.includes(site)) return
       if (hasWaitingService(site, schedule.noWaitingService)) {
         waitingList.push({
           time: getTicketWaitingTime(schedule.time, site) || new Date(0),

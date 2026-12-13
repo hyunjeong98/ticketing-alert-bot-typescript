@@ -19,6 +19,7 @@ function rowToFormValue(row: ScheduleRow): ScheduleFormValue {
     openTime: utcDateToKstLocal(new Date(row.open_time)),
     sites: row.sites,
     noWaitingService: row.no_waiting_service,
+    ticketingOnlySites: row.ticketing_only_sites ?? [],
   }
 }
 

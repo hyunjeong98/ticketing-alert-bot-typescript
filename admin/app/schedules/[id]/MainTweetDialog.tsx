@@ -18,6 +18,7 @@ export default function MainTweetDialog({ schedule, onClose }: { schedule: Sched
         time: new Date(schedule.open_time),
         sites: schedule.sites as TICKETING_SITE[],
         noWaitingService: schedule.no_waiting_service as TICKETING_SITE[],
+        ticketingOnlySites: (schedule.ticketing_only_sites ?? []) as TICKETING_SITE[],
       },
     ])
   }, [schedule, ticketingNum])

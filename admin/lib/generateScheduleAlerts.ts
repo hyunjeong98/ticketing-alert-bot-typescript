@@ -13,6 +13,8 @@ export type Schedule = {
   time: Date
   sites: TICKETING_SITE[]
   noWaitingService?: TICKETING_SITE[]
+  // 카드결제 전용 등으로 티켓팅 알림만 보낼 사이트 (입금마감/취켓팅/예매대기 제외)
+  ticketingOnlySites?: TICKETING_SITE[]
 }
 
 export type AlertRow = {
@@ -55,7 +57,7 @@ function hasWaitingService(site: TICKETING_SITE, noWaitingService?: TICKETING_SI
 // fireAt: 이 시각이 되면 트윗을 보낸다 / displayTime: 트윗 문구에 표시할 시각 / expiresAt: 이 시각 넘으면 건너뜀
 export function generateScheduleAlerts(schedule: Schedule, ticketingOnlySites: TICKETING_SITE[] = []): AlertRow[] {
   const rows: AlertRow[] = []
-  const allTicketingOnlySites = [...TICKETING_ONLY_SITES, ...ticketingOnlySites]
+  const allTicketingOnlySites = [...TICKETING_ONLY_SITES, ...ticketingOnlySites, ...(schedule.ticketingOnlySites ?? [])]
 
   function push(alertType: string, site: TICKETING_SITE, fireAt: Date, displayTime: Date) {
     rows.push({ alertType, site, fireAt, displayTime, expiresAt: new Date(fireAt.getTime() + ALERT_GRACE_MS) })

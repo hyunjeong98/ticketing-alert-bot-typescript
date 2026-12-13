@@ -9,6 +9,7 @@ export type ScheduleRow = {
   open_time: string
   sites: string[]
   no_waiting_service: string[]
+  ticketing_only_sites: string[]
   is_active: boolean
 }
 

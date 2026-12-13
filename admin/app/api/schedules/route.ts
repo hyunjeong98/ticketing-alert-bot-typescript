@@ -21,15 +21,17 @@ export async function POST(request: NextRequest) {
   const openTimeUtc = kstLocalToUtcDate(body.openTime)
   const sites = body.sites as TICKETING_SITE[]
   const noWaitingService = (body.noWaitingService ?? []) as TICKETING_SITE[]
+  const ticketingOnlySites = (body.ticketingOnlySites ?? []) as TICKETING_SITE[]
 
   const row = await createSchedule({
     musicalName: body.musicalName,
     openTimeUtc,
     sites,
     noWaitingService,
+    ticketingOnlySites,
   })
 
-  const alerts = generateScheduleAlerts({ time: openTimeUtc, sites, noWaitingService })
+  const alerts = generateScheduleAlerts({ time: openTimeUtc, sites, noWaitingService, ticketingOnlySites })
   await insertScheduleAlerts(row.id, alerts)
 
   return NextResponse.json(row, { status: 201 })

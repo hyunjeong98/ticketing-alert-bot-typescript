@@ -14,6 +14,7 @@ const EMPTY: ScheduleFormValue = {
   openTime: '',
   sites: [],
   noWaitingService: [],
+  ticketingOnlySites: [],
 }
 
 export default function ScheduleForm({
@@ -40,14 +41,22 @@ export default function ScheduleForm({
 
   const sites = watch('sites')
   const noWaitingService = watch('noWaitingService')
+  const ticketingOnlySites = watch('ticketingOnlySites')
 
-  // 사이트 선택 해제 시, 예매대기 제외 목록에 남아있던 값도 같이 지운다.
+  // 사이트 선택 해제 시, 예매대기 제외 / 카드결제 전용 목록에 남아있던 값도 같이 지운다.
   useEffect(() => {
     const pruned = noWaitingService.filter((site) => sites.includes(site))
     if (pruned.length !== noWaitingService.length) {
       setValue('noWaitingService', pruned)
     }
   }, [sites, noWaitingService, setValue])
+
+  useEffect(() => {
+    const pruned = ticketingOnlySites.filter((site) => sites.includes(site))
+    if (pruned.length !== ticketingOnlySites.length) {
+      setValue('ticketingOnlySites', pruned)
+    }
+  }, [sites, ticketingOnlySites, setValue])
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
@@ -78,6 +87,17 @@ export default function ScheduleForm({
           {sites.map((site) => (
             <label key={site} className="flex items-center gap-1.5 text-sm">
               <input type="checkbox" value={site} {...register('noWaitingService')} />
+              {site}
+            </label>
+          ))}
+        </div>
+      </Field>
+
+      <Field label="카드결제 전용 사이트 (티켓팅 알림만, 입금마감/취켓팅/예매대기 제외)">
+        <div className="grid grid-cols-2 gap-1.5">
+          {sites.map((site) => (
+            <label key={site} className="flex items-center gap-1.5 text-sm">
+              <input type="checkbox" value={site} {...register('ticketingOnlySites')} />
               {site}
             </label>
           ))}

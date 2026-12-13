@@ -7,6 +7,7 @@ export type ScheduleRow = {
   open_time: string
   sites: string[]
   no_waiting_service: string[]
+  ticketing_only_sites: string[]
   is_active: boolean
 }
 
@@ -15,6 +16,7 @@ export type ScheduleInput = {
   openTimeUtc: Date
   sites: string[]
   noWaitingService: string[]
+  ticketingOnlySites: string[]
 }
 
 export type ScheduleAlertRow = {
@@ -34,7 +36,7 @@ function getSql() {
 export async function listSchedules(): Promise<ScheduleRow[]> {
   const sql = getSql()
   return sql`
-    select id, musical_name, open_time, sites, no_waiting_service, is_active
+    select id, musical_name, open_time, sites, no_waiting_service, ticketing_only_sites, is_active
     from schedules
     order by open_time
   ` as unknown as Promise<ScheduleRow[]>
@@ -43,7 +45,7 @@ export async function listSchedules(): Promise<ScheduleRow[]> {
 export async function getSchedule(id: number): Promise<ScheduleRow | undefined> {
   const sql = getSql()
   const rows = await sql`
-    select id, musical_name, open_time, sites, no_waiting_service, is_active
+    select id, musical_name, open_time, sites, no_waiting_service, ticketing_only_sites, is_active
     from schedules
     where id = ${id}
   ` as unknown as ScheduleRow[]
@@ -66,7 +68,7 @@ export async function setScheduleActive(id: number, isActive: boolean): Promise<
     update schedules
     set is_active = ${isActive}, updated_at = now()
     where id = ${id}
-    returning id, musical_name, open_time, sites, no_waiting_service, is_active
+    returning id, musical_name, open_time, sites, no_waiting_service, ticketing_only_sites, is_active
   ` as unknown as ScheduleRow[]
   return rows[0]
 }
@@ -74,9 +76,9 @@ export async function setScheduleActive(id: number, isActive: boolean): Promise<
 export async function createSchedule(input: ScheduleInput): Promise<ScheduleRow> {
   const sql = getSql()
   const rows = await sql`
-    insert into schedules (musical_name, open_time, sites, no_waiting_service)
-    values (${input.musicalName}, ${input.openTimeUtc.toISOString()}, ${input.sites}, ${input.noWaitingService})
-    returning id, musical_name, open_time, sites, no_waiting_service, is_active
+    insert into schedules (musical_name, open_time, sites, no_waiting_service, ticketing_only_sites)
+    values (${input.musicalName}, ${input.openTimeUtc.toISOString()}, ${input.sites}, ${input.noWaitingService}, ${input.ticketingOnlySites})
+    returning id, musical_name, open_time, sites, no_waiting_service, ticketing_only_sites, is_active
   ` as unknown as ScheduleRow[]
   return rows[0]
 }
@@ -91,11 +93,12 @@ export async function updateSchedule(id: number, input: ScheduleInput): Promise<
         open_time = ${input.openTimeUtc.toISOString()},
         sites = ${input.sites},
         no_waiting_service = ${input.noWaitingService},
+        ticketing_only_sites = ${input.ticketingOnlySites},
         is_active = true,
         alerts_generated = false,
         updated_at = now()
     where id = ${id}
-    returning id, musical_name, open_time, sites, no_waiting_service, is_active
+    returning id, musical_name, open_time, sites, no_waiting_service, ticketing_only_sites, is_active
   ` as unknown as ScheduleRow[]
   return rows[0]
 }

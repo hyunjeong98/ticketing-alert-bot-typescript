@@ -26,6 +26,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   const openTimeUtc = kstLocalToUtcDate(body.openTime)
   const sites = body.sites as TICKETING_SITE[]
   const noWaitingService = (body.noWaitingService ?? []) as TICKETING_SITE[]
+  const ticketingOnlySites = (body.ticketingOnlySites ?? []) as TICKETING_SITE[]
   const id = Number(idParam)
 
   // updateSchedule이 기존 schedule_alerts를 먼저 지워두므로, 새 시각 기준으로 다시 계산해서 채운다.
@@ -34,9 +35,10 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     openTimeUtc,
     sites,
     noWaitingService,
+    ticketingOnlySites,
   })
 
-  const alerts = generateScheduleAlerts({ time: openTimeUtc, sites, noWaitingService })
+  const alerts = generateScheduleAlerts({ time: openTimeUtc, sites, noWaitingService, ticketingOnlySites })
   await insertScheduleAlerts(id, alerts)
 
   return NextResponse.json(row)
