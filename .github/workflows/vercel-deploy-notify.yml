@@ -1,0 +1,76 @@
+# Vercel 배포 결과(성공/실패)를 Teams 채널로 알린다.
+# Vercel의 GitHub 연동이 배포마다 만드는 deployment_status 이벤트를 사용한다.
+# 필요한 저장소 시크릿: TEAMS_WEBHOOK_URL (Teams Workflows의 "웹후크 요청을 받으면 채널에 게시" URL)
+name: Vercel deploy notify
+
+on:
+  deployment_status
+
+permissions: {}
+
+jobs:
+  notify:
+    # Production 배포의 완료 결과만 알린다 (Preview, 진행 중 상태는 제외).
+    if: >-
+      github.event.deployment.environment == 'Production' &&
+      (github.event.deployment_status.state == 'success' ||
+       github.event.deployment_status.state == 'failure' ||
+       github.event.deployment_status.state == 'error')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send Teams message
+        env:
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+          STATE: ${{ github.event.deployment_status.state }}
+          TARGET_URL: ${{ github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}
+          LOG_URL: ${{ github.event.deployment_status.log_url || github.event.deployment_status.target_url }}
+          SHA: ${{ github.event.deployment.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ -z "$TEAMS_WEBHOOK_URL" ]; then
+            echo "TEAMS_WEBHOOK_URL 시크릿이 없어 알림을 건너뜁니다."
+            exit 0
+          fi
+
+          if [ "$STATE" = "success" ]; then
+            TITLE="✅ Vercel 배포 완료"
+            COLOR="Good"
+          else
+            TITLE="❌ Vercel 배포 실패"
+            COLOR="Attention"
+          fi
+
+          jq -n \
+            --arg title "$TITLE" \
+            --arg color "$COLOR" \
+            --arg repo "$REPO" \
+            --arg sha "${SHA:0:7}" \
+            --arg target "$TARGET_URL" \
+            --arg log "$LOG_URL" \
+            '{
+              type: "message",
+              attachments: [{
+                contentType: "application/vnd.microsoft.card.adaptive",
+                content: {
+                  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                  type: "AdaptiveCard",
+                  version: "1.4",
+                  body: [
+                    {type: "TextBlock", text: $title, weight: "Bolder", size: "Medium", color: $color},
+                    {type: "FactSet", facts: [
+                      {title: "저장소", value: $repo},
+                      {title: "커밋", value: $sha}
+                    ]}
+                  ],
+                  actions: (
+                    [ {type: "Action.OpenUrl", title: "배포 로그", url: $log} ]
+                    + (if $target != "" then [ {type: "Action.OpenUrl", title: "사이트 열기", url: $target} ] else [] end)
+                  )
+                }
+              }]
+            }' > payload.json
+
+          curl --fail --silent --show-error \
+            -H "Content-Type: application/json" \
+            -d @payload.json \
+            "$TEAMS_WEBHOOK_URL"
